@@ -1,0 +1,42 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MEHDI VPN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px 14px;background:#05030f;color:#e8f6ff;font-family:system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;z-index:-1}
+h1{margin:0;font-size:34px;letter-spacing:6px;background:linear-gradient(90deg,#0ff,#f0f,#fc0,#0ff);background-size:300%;-webkit-background-clip:text;color:transparent;animation:g 5s linear infinite}
+@keyframes g{to{background-position:300%}}
+.w{position:relative;width:220px;height:220px;margin:26px auto}
+.r{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#0ff;border-bottom-color:#f0f;animation:s 4s linear infinite;filter:drop-shadow(0 0 8px #0ff)}
+.r+.r{inset:16px;animation:s 2.5s linear infinite reverse;border-top-color:#fc0}
+@keyframes s{to{transform:rotate(1turn)}}
+#go{position:absolute;inset:36px;border-radius:50%;border:0;color:#fff;font-size:24px;font-weight:700;background:radial-gradient(circle at 35% 30%,#7b2cff,#14003d);box-shadow:0 0 45px #7b2cff,inset 0 0 25px #0ff6}
+#go:active{transform:scale(.93)}
+.c{background:#ffffff0d;border:1px solid #ffffff22;border-radius:18px;backdrop-filter:blur(10px);padding:12px;margin:12px auto;max-width:460px}
+textarea{width:100%;height:64px;background:#0006;color:#0ff;border:1px solid #0ff5;border-radius:12px;padding:8px;direction:ltr}
+.b{border:0;border-radius:12px;padding:11px 16px;margin:4px;color:#fff;font-weight:700;background:linear-gradient(135deg,#00a8c8,#7b2cff)}
+#l{max-height:300px;overflow:auto}
+.i{padding:10px;margin:6px 0;border-radius:12px;background:#0005;border:1px solid #fff1;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.i.on{border-color:#0ff;box-shadow:0 0 14px #0ff8}
+</style></head><body><canvas id="v"></canvas>
+<h1>MEHDI VPN</h1>
+<div class="w"><div class="r"></div><div class="r"></div><button id="go">اتصال</button></div>
+<div class="c" id="s">آماده</div>
+<div class="c"><textarea id="t" placeholder="vless:// vmess:// trojan:// ss://"></textarea>
+<button class="b" id="ad">＋ افزودن</button><button class="b" id="get">⚡ سرور رایگان</button><button class="b" id="sv">☰ سرورها</button><button class="b" id="st">■ قطع</button></div>
+<script>
+const $=i=>document.getElementById(i);
+window.say=m=>$('s').textContent=m;
+$('go').onclick=()=>Native.connect();
+$('st').onclick=()=>Native.disconnect();
+$('sv').onclick=()=>Native.servers();
+$('ad').onclick=()=>{Native.add($('t').value);$('t').value=''};
+const R='https://raw.githubusercontent.com/';
+const SRC=['0xRadikal/Free-v2ray-Configs/main/top100.txt','Alirewa/V2ray-Configs/main/config.txt','barry-far/V2ray-config/main/Splitted-By-Protocol/vless.txt','alexantSWE/V2ray-Config/main/All_Configs_Sub.txt'];
+$('get').onclick=async()=>{$('get').disabled=true;let done=0;say('در حال گشتن مخزن‌ها…');
+const lists=await Promise.all(SRC.map(async u=>{try{const r=await fetch(R+u);if(!r.ok)return[];return(await r.text()).split('\n').map(x=>x.trim()).filter(x=>/^(vless|vmess|trojan|ss):\/\//.test(x))}catch(e){return[]}finally{say('مخزن '+(++done)+' از '+SRC.length)}}));
+const out=new Set();for(let i=0;out.size<150&&lists.some(l=>i<l.length);i++)for(const l of lists)if(i<l.length&&out.size<150)out.add(l[i]);
+$('get').disabled=false;if(!out.size)return say('چیزی دریافت نشد');say(out.size+' کانفیگ پیدا شد…');Native.add([...out].join('\n'))};
+const v=$('v'),g=v.getContext('2d');let p=[];
+function size(){v.width=innerWidth;v.height=innerHeight;p=Array.from({length:60},()=>[Math.random()*v.width,Math.random()*v.height,Math.random()-.5,Math.random()-.5])}
+function f(){g.clearRect(0,0,v.width,v.height);p.forEach((q,i)=>{q[0]=(q[0]+q[2]+v.width)%v.width;q[1]=(q[1]+q[3]+v.height)%v.height;g.fillStyle='#0ff';g.fillRect(q[0],q[1],2,2);p.slice(i+1).forEach(o=>{const d=Math.hypot(q[0]-o[0],q[1]-o[1]);if(d<90){g.strokeStyle=`rgba(150,80,255,${1-d/90})`;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(o[0],o[1]);g.stroke()}})});requestAnimationFrame(f)}
+onresize=size;size();f();
+</script></body></html>
