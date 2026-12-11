@@ -19,6 +19,7 @@ jobs:
           cp -r libs V2rayNG/app
           gh release download -R 2dust/AndroidLibXrayLite -p libv2ray.aar -D V2rayNG/app/libs
           cd V2rayNG
+          grep -rl 'name="app_name"' app/src | xargs sed -i 's|\(name="app_name"[^>]*>\)[^<]*|\1MEHDI VPN|'
           chmod +x gradlew
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
