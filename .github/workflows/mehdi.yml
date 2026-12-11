@@ -1,0 +1,27 @@
+name: Mehdi
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export NDK_HOME=$ANDROID_NDK_LATEST_HOME
+          bash compile-hevtun.sh
+          cp -r libs V2rayNG/app
+          gh release download -R 2dust/AndroidLibXrayLite -p libv2ray.aar -D V2rayNG/app/libs
+          cd V2rayNG
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MehdiVPN
+          path: V2rayNG/app/build/outputs/apk/**/*arm64*.apk
